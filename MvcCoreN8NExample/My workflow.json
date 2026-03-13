@@ -1,0 +1,135 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "probando",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -528,
+        64
+      ],
+      "id": "bb918a9a-c83a-453e-872d-16ac0f38622d",
+      "name": "Webhook",
+      "webhookId": "0204d9a6-ed9c-4ce9-bfdf-72db5a93bae0"
+    },
+    {
+      "parameters": {
+        "url": "={{ JSON.parse($json[\"body\"])[\"PaginaWeb\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -256,
+        64
+      ],
+      "id": "3a961e6f-53e4-4b0f-98ca-2f79dc3ccd79",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        64
+      ],
+      "id": "d68d5e0c-8f20-4282-9bc2-5ecbc758458d",
+      "name": "Wait",
+      "webhookId": "fdaa291a-9f2c-4726-bbd3-823c784603d4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\n\nvar data = $input.first().json.data\nconsole.log(data);\nvar matches = [...data.matchAll(/<img[^>]+src=\"([^\">]+)\"/g)];\nvar srcList = matches.map(m => m[1]);\nvar resultado = srcList.join(\",\");\nvar imagenesJSON = JSON.stringify(srcList);\nfor (const item of $input.all()) {\n  item.json.comas = resultado;\n  item.json.imagenes = imagenesJSON;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        64
+      ],
+      "id": "33c08952-4cc3-4ab5-b2cf-18ceb454cfc7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"imagenes\": {{ $json.imagenes }},\n  \"comas\":\"{{ $json.comas }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        384,
+        64
+      ],
+      "id": "f321294d-5921-4c4a-bb29-42cc029d4397",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2cdc8b3a-8700-457b-8918-9184d36c68a5",
+  "meta": {
+    "instanceId": "a80934ac4701076f532e2ef04db0e0daedc643fab76aa28510f2dfc94790bbfb"
+  },
+  "id": "A0klHq9h0UUBErPO",
+  "tags": []
+}
